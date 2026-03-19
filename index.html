@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Nomeações - CMC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root { --cmc-blue: #004a8d; }
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', sans-serif; }
+        
+        /* Interface do Sistema */
+        .system-header { background: white; border-bottom: 4px solid var(--cmc-blue); padding: 10px 0; margin-bottom: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .logo-system { height: 60px; }
+        .form-container { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+        .section-title { color: var(--cmc-blue); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 30px; border-left: 6px solid var(--cmc-blue); padding-left: 15px; }
+
+        /* Configurações do PDF */
+        #modeloDocumento { 
+            display: none; 
+            width: 210mm; 
+            padding: 20mm 25mm; 
+            font-family: "Times New Roman", Times, serif; 
+            color: black; 
+            background: white;
+        }
+        .pdf-header { text-align: center; margin-bottom: 30px; line-height: 1.2; }
+        .pdf-brasao { width: 120px; margin-bottom: 15px; }
+        .pdf-titulo { font-size: 14pt; font-weight: bold; text-decoration: underline; margin-top: 10px; display: block; }
+        .text-body { font-size: 12pt; text-align: justify; text-indent: 50px; line-height: 1.6; margin-top: 40px; }
+        .data-list { margin-top: 30px; font-size: 12pt; }
+        .data-list p { margin-bottom: 8px; }
+        .field-value { font-weight: bold; border-bottom: 1px solid black; display: inline-block; padding: 0 5px; }
+        .signature-section { margin-top: 80px; text-align: center; }
+        .sig-line { border-top: 1px solid black; width: 280px; margin: 0 auto 5px auto; }
+    </style>
+</head>
+<body>
+
+<header class="system-header">
+    <div class="container d-flex align-items-center justify-content-between">
+        <img src="https://www.cmc.pr.gov.br/images/logo_cmc_topo.png" alt="Brasão CMC" class="logo-system">
+        <h4 class="mb-0 fw-bold" style="color: var(--cmc-blue)">Gestão de Atividade Parlamentar</h4>
+    </div>
+</header>
+
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="form-container">
+                <h2 class="section-title">Indicação de Nomeação</h2>
+                
+                <form id="mainForm" class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Nome do(a) Vereador(a) [cite: 5]</label>
+                        <input type="text" id="inVereador" class="form-control" placeholder="Digite o nome completo" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Pessoa Indicada [cite: 6]</label>
+                        <input type="text" id="inNomeado" class="form-control" placeholder="Nome completo do cidadão" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Cargo [cite: 10]</label>
+                        <select id="inCargo" class="form-select" onchange="atualizarSimbolo()" required>
+                            <option value="">Selecione...</option>
+                            <option value="Assessor Parlamentar">Assessor Parlamentar</option>
+                            <option value="Chefe de Gabinete">Chefe de Gabinete</option>
+                            <option value="Secretário de Gabinete">Secretário de Gabinete</option>
+                            <option value="Assessor Jurídico">Assessor Jurídico</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Símbolo [cite: 11]</label>
+                        <div class="input-group">
+                            <span class="input-group-text">CC -</span>
+                            <input type="text" id="inSimbolo" class="form-control bg-light" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label fw-bold">Lotação [cite: 9]</label>
+                        <input type="text" id="inLotacao" class="form-control" placeholder="Ex: Gabinete do Vereador" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Data de Início [cite: 12]</label>
+                        <input type="date" id="inData" class="form-control" required>
+                    </div>
+
+                    <div class="col-12 mt-5">
+                        <button type="button" onclick="gerarDocumento()" class="btn btn-primary btn-lg w-100 py-3">
+                            <i class="bi bi-file-earmark-pdf-fill me-2"></i> GERAR FORMULÁRIO 1 PARA IMPRESSÃO
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modeloDocumento">
+    <div class="pdf-header">
+        <img src="https://www.cmc.pr.gov.br/images/logo_cmc_topo.png" class="pdf-brasao"> 
+        <div style="font-size: 14pt; font-weight: bold;">Câmara Municipal de Curitiba</div> 
+        <div>Formulário 1</div> [cite: 2]
+        <span class="pdf-titulo">INDICAÇÃO PARA NOMEAÇÃO EM CARGO EM COMISSÃO</span> [cite: 3]
+    </div>
+
+    <p style="font-weight: bold; margin-top: 30px;">EXCELENTÍSSIMO SENHOR PRESIDENTE DA COMISSÃO EXECUTIVA</p> [cite: 4]
+
+    <p class="text-body">
+        O (A) Vereador(a) <span id="outVereador" class="field-value" style="min-width: 300px;"></span> [cite: 5]
+        indica a pessoa abaixo identificada, qualificada conforme dados apontados no Formulário 2 em anexo, para exercer Cargo em Comissão da Estrutura de Apoio à Atividade Político Parlamentar desta Câmara Municipal. [cite: 7]
+    </p>
+
+    <div class="data-list">
+        <p><strong>Nome:</strong> <span id="outNome" class="field-value" style="width: 85%;"></span></p> [cite: 8]
+        <p><strong>Lotação:</strong> <span id="outLotacao" class="field-value" style="width: 82%;"></span></p> [cite: 9]
+        <p><strong>Cargo:</strong> <span id="outCargo" class="field-value" style="min-width: 250px;"></span> [cite: 10]
+           &nbsp;&nbsp; <strong>Símbolo: CC -</strong> <span id="outSimbolo" class="field-value" style="min-width: 50px;"></span></p> [cite: 11]
+        <p><strong>Nomear a partir de:</strong> <span id="outData" class="field-value"></span></p> [cite: 12]
+    </div>
+
+    <div style="text-align: right; margin-top: 60px; font-size: 12pt;">
+        Curitiba, <span id="outDia"></span> de <span id="outMes"></span> de 20<span id="outAno"></span>. 
+    </div>
+
+    <div class="signature-section">
+        <div class="sig-line"></div>
+        <strong>Assinatura do Vereador</strong> [cite: 16]
+    </div>
+</div>
+
+<script>
+    const simbolosMap = {
+        "Assessor Parlamentar": "01",
+        "Chefe de Gabinete": "02",
+        "Secretário de Gabinete": "03",
+        "Assessor Jurídico": "04"
+    };
+
+    function atualizarSimbolo() {
+        const cargo = document.getElementById('inCargo').value;
+        document.getElementById('inSimbolo').value = simbolosMap[cargo] || "";
+    }
+
+    function gerarDocumento() {
+        if(!document.getElementById('mainForm').checkValidity()) {
+            alert("Por favor, preencha todos os campos do formulário.");
+            return;
+        }
+
+        // Transferência de Dados para o PDF
+        document.getElementById('outVereador').innerText = document.getElementById('inVereador').value;
+        document.getElementById('outNome').innerText = document.getElementById('inNomeado').value;
+        document.getElementById('outLotacao').innerText = document.getElementById('inLotacao').value;
+        document.getElementById('outCargo').innerText = document.getElementById('inCargo').value;
+        document.getElementById('outSimbolo').innerText = document.getElementById('inSimbolo').value;
+
+        // Formatação da Data de Início
+        const dIn = new Date(document.getElementById('inData').value);
+        document.getElementById('outData').innerText = dIn.toLocaleDateString('pt-BR', {timeZone: 'UTC'});
+
+        // Data Atual
+        const hoje = new Date();
+        const meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+        document.getElementById('outDia').innerText = hoje.getDate();
+        document.getElementById('outMes').innerText = meses[hoje.getMonth()];
+        document.getElementById('outAno').innerText = hoje.getFullYear().toString().slice(-2);
+
+        // Geração do PDF
+        const doc = document.getElementById('modeloDocumento');
+        doc.style.display = 'block';
+
+        const config = {
+            margin: 0,
+            filename: `Formulario1_Nomeacao_${document.getElementById('inNomeado').value}.pdf`,
+            image: { type: 'jpeg', quality: 1 },
+            html2canvas: { scale: 3, useCORS: true, letterRendering: true },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        html2pdf().set(config).from(doc).save().then(() => {
+            doc.style.display = 'none';
+        });
+    }
+</script>
+
+</body>
+</html>
